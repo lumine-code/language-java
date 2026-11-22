@@ -16,6 +16,7 @@
     "highlightsQuery": "properties-highlights.scm",
     "injectionsQuery": "properties-injections.scm",
     "localsQuery": "properties-locals.scm",
+    "tagsQuerySupportsLocalPath": true,
     "tagsQuery": "properties-tags.scm"
   }
 }

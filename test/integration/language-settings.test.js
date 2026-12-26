@@ -1,7 +1,8 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Java editing settings", () => {
   let editor;
   beforeEach(async () => {
-    jasmine.useRealClock();
     await lumine.packages.activatePackage("language-java");
     editor = await lumine.workspace.open("settings.java");
   });
@@ -11,12 +12,12 @@ describe("Java editing settings", () => {
     editor.setText("/**\n * @pa\n */\nclass Test {}\n");
     await editor.whenGrammarSettled();
     const scope = editor.scopeDescriptorForBufferPosition([1, 4]);
-    expect(scope.getScopesArray()).toContain("comment.block.documentation.javadoc.java");
-    expect(lumine.config.get("editor.completions", { scope })).toContain("param");
-    expect(lumine.config.get("editor.completions", { scope })).toContain("return");
+    assert.ok(scope.getScopesArray().includes("comment.block.documentation.javadoc.java"));
+    assert.ok(lumine.config.get("editor.completions", { scope }).includes("param"));
+    assert.ok(lumine.config.get("editor.completions", { scope }).includes("return"));
     const codeScope = editor.scopeDescriptorForBufferPosition([3, 6]);
-    expect(lumine.config.get("editor.completions", { scope: codeScope }) ?? []).not.toContain(
-      "param",
+    assert.ok(
+      !(lumine.config.get("editor.completions", { scope: codeScope }) ?? []).includes("param"),
     );
   });
 
@@ -24,7 +25,7 @@ describe("Java editing settings", () => {
     editor.setText("/* @pa */\nclass Test {}\n");
     await editor.whenGrammarSettled();
     const scope = editor.scopeDescriptorForBufferPosition([0, 4]);
-    expect(scope.getScopesArray()).toContain("comment.block.java");
-    expect(lumine.config.get("editor.completions", { scope }) ?? []).not.toContain("param");
+    assert.ok(scope.getScopesArray().includes("comment.block.java"));
+    assert.ok(!(lumine.config.get("editor.completions", { scope }) ?? []).includes("param"));
   });
 });

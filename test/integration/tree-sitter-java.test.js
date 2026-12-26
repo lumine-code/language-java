@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
 
-const highlightsPath = path.join(__dirname, "..", "grammars", "java-highlights.scm");
+const highlightsPath = path.join(__dirname, "../..", "grammars", "java-highlights.scm");
 
 describe("WASM Tree-sitter Java grammar", () => {
   let editor;
@@ -38,7 +40,7 @@ describe("WASM Tree-sitter Java grammar", () => {
   }
 
   it("passes grammar tests", async () => {
-    await runGrammarTests(path.join(__dirname, "fixtures", "sample.java"), /\/\//);
+    await runGrammarTests(path.join(__dirname, "../../spec/fixtures", "sample.java"), /\/\//);
   });
 
   it("uses the correct context for parameter, argument, and generic delimiters", async () => {
@@ -51,44 +53,58 @@ describe("WASM Tree-sitter Java grammar", () => {
         .scopeDescriptorForBufferPosition(editor.getBuffer().positionForCharacterIndex(index))
         .getScopesArray();
 
-    expect(scopesAt(text.indexOf("call(") + 4)).toContain(
-      "punctuation.definition.parameters.begin.bracket.round.java",
+    assert.ok(
+      scopesAt(text.indexOf("call(") + 4).includes(
+        "punctuation.definition.parameters.begin.bracket.round.java",
+      ),
     );
-    expect(scopesAt(text.indexOf(") {"))).toContain(
-      "punctuation.definition.parameters.end.bracket.round.java",
+    assert.ok(
+      scopesAt(text.indexOf(") {")).includes(
+        "punctuation.definition.parameters.end.bracket.round.java",
+      ),
     );
-    expect(scopesAt(text.indexOf("target(") + 6)).toContain(
-      "punctuation.definition.arguments.begin.bracket.round.java",
+    assert.ok(
+      scopesAt(text.indexOf("target(") + 6).includes(
+        "punctuation.definition.arguments.begin.bracket.round.java",
+      ),
     );
-    expect(scopesAt(text.indexOf(");"))).toContain(
-      "punctuation.definition.arguments.end.bracket.round.java",
+    assert.ok(
+      scopesAt(text.indexOf(");")).includes(
+        "punctuation.definition.arguments.end.bracket.round.java",
+      ),
     );
-    expect(scopesAt(text.indexOf("Box<") + 3)).toContain(
-      "punctuation.definition.type.begin.bracket.angle.java",
+    assert.ok(
+      scopesAt(text.indexOf("Box<") + 3).includes(
+        "punctuation.definition.type.begin.bracket.angle.java",
+      ),
     );
-    expect(scopesAt(text.indexOf("> {"))).toContain(
-      "punctuation.definition.type.end.bracket.angle.java",
+    assert.ok(
+      scopesAt(text.indexOf("> {")).includes("punctuation.definition.type.end.bracket.angle.java"),
     );
-    expect(scopesAt(text.indexOf("List<") + 4)).toContain(
-      "punctuation.definition.type.begin.bracket.angle.java",
+    assert.ok(
+      scopesAt(text.indexOf("List<") + 4).includes(
+        "punctuation.definition.type.begin.bracket.angle.java",
+      ),
     );
-    expect(scopesAt(text.indexOf("> names"))).toContain(
-      "punctuation.definition.type.end.bracket.angle.java",
+    assert.ok(
+      scopesAt(text.indexOf("> names")).includes(
+        "punctuation.definition.type.end.bracket.angle.java",
+      ),
     );
-    expect(scopesAt(text.indexOf("?"))).toContain("storage.type.generic.wildcard.java");
-    expect(scopesAt(text.indexOf("extends"))).toContain("storage.modifier.extends.java");
-    expect(scopesAt(text.indexOf("super Number"))).toContain("storage.modifier.super.java");
+    assert.ok(scopesAt(text.indexOf("?")).includes("storage.type.generic.wildcard.java"));
+    assert.ok(scopesAt(text.indexOf("extends")).includes("storage.modifier.extends.java"));
+    assert.ok(scopesAt(text.indexOf("super Number")).includes("storage.modifier.super.java"));
   });
 
   it("keeps unbounded containers leaf-rooted and trims CRLF line comments", () => {
     const query = fs.readFileSync(highlightsPath, "utf8").replaceAll("\r\n", "\n");
 
-    expect(query).not.toMatch(/\((?:formal_parameters|argument_list|type_arguments)\s*\n\s*"/);
-    expect(query).toContain("(#is? test.childOfType formal_parameters)");
-    expect(query).toContain("(#is? test.childOfType argument_list)");
-    expect(query).toContain('(wildcard\n  "?"');
-    expect(query).toContain('("<" @punctuation.definition.type.begin.bracket.angle.java');
-    expect(query).toContain('adjust.endBeforeFirstMatchOf "\\\\r?$"');
+    assert.doesNotMatch(query, /\((?:formal_parameters|argument_list|type_arguments)\s*\n\s*"/);
+    assert.ok(query.includes("(#is? test.childOfType formal_parameters)"));
+    assert.ok(query.includes("(#is? test.childOfType argument_list)"));
+    assert.ok(query.includes('(wildcard\n  "?"'));
+    assert.ok(query.includes('("<" @punctuation.definition.type.begin.bracket.angle.java'));
+    assert.ok(query.includes('adjust.endBeforeFirstMatchOf "\\\\r?$"'));
   });
 
   it("keeps leaf-rooted captures viewport-local", async () => {
@@ -110,14 +126,26 @@ describe("WASM Tree-sitter Java grammar", () => {
     const parameterCaptures = (await rawCaptures(3, 5)).filter((capture) =>
       capture.name.startsWith("punctuation.definition.parameters."),
     );
-    expect(parameterCaptures.map((capture) => capture.node.startPosition.row)).toEqual([4]);
-    expect(parameterCaptures.every((capture) => capture.node.startPosition.row >= 3)).toBe(true);
+    assert.deepEqual(
+      parameterCaptures.map((capture) => capture.node.startPosition.row),
+      [4],
+    );
+    assert.equal(
+      parameterCaptures.every((capture) => capture.node.startPosition.row >= 3),
+      true,
+    );
 
     const argumentCaptures = (await rawCaptures(7, 9)).filter((capture) =>
       capture.name.startsWith("punctuation.definition.arguments."),
     );
-    expect(argumentCaptures.map((capture) => capture.node.startPosition.row)).toEqual([8]);
-    expect(argumentCaptures.every((capture) => capture.node.startPosition.row >= 7)).toBe(true);
+    assert.deepEqual(
+      argumentCaptures.map((capture) => capture.node.startPosition.row),
+      [8],
+    );
+    assert.equal(
+      argumentCaptures.every((capture) => capture.node.startPosition.row >= 7),
+      true,
+    );
 
     const typeCaptures = (await rawCaptures(10, 12)).filter(
       (capture) =>
@@ -125,8 +153,14 @@ describe("WASM Tree-sitter Java grammar", () => {
         capture.name === "storage.type.generic.wildcard.java" ||
         capture.name === "storage.modifier.extends.java",
     );
-    expect(typeCaptures.map((capture) => capture.node.startPosition.row)).toEqual([10, 10, 11]);
-    expect(typeCaptures.every((capture) => capture.node.startPosition.row >= 10)).toBe(true);
+    assert.deepEqual(
+      typeCaptures.map((capture) => capture.node.startPosition.row),
+      [10, 10, 11],
+    );
+    assert.equal(
+      typeCaptures.every((capture) => capture.node.startPosition.row >= 10),
+      true,
+    );
   });
 
   it("bounds raw work inside a 6000-row argument-list parent", async () => {
@@ -138,14 +172,15 @@ describe("WASM Tree-sitter Java grammar", () => {
     await setUp(lines.join("\r\n"));
 
     const tileCaptures = await rawCaptures(2998, 3004);
-    expect(tileCaptures.length).toBeLessThanOrEqual(64);
-    expect(
+    assert.ok(tileCaptures.length <= 64);
+    assert.equal(
       tileCaptures
         .filter((capture) => capture.name.startsWith("punctuation.definition.arguments."))
         .every(
           (capture) =>
             capture.node.startPosition.row >= 2998 && capture.node.startPosition.row < 3004,
         ),
-    ).toBe(true);
+      true,
+    );
   });
 });
